@@ -6,9 +6,9 @@ part 'jwt_model.g.dart';
 @JsonSerializable(fieldRename: FieldRename.snake)
 class JwtModel {
   final String? secretKey;
-  final String userId;
+  final String? userId;
   JwtModel({
-    required this.userId,
+    this.userId,
     this.secretKey,
   });
 

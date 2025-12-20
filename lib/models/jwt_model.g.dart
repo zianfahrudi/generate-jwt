@@ -7,7 +7,7 @@ part of 'jwt_model.dart';
 // **************************************************************************
 
 JwtModel _$JwtModelFromJson(Map<String, dynamic> json) => JwtModel(
-  userId: json['user_id'] as String,
+  userId: json['user_id'] as String?,
   secretKey: json['secret_key'] as String?,
 );
 

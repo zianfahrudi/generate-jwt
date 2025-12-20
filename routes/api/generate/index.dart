@@ -5,29 +5,36 @@ import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:learn_dart_frog/models/jwt_model.dart';
 
 Future<Response> onRequest(RequestContext context) async {
-  final count = context.read<int>();
-  final requestJson = await context.request.json();
+  if (context.request.method != HttpMethod.post) {
+    return Response(
+      statusCode: HttpStatus.methodNotAllowed,
+      body: 'Method not allowed',
+    );
+  }
 
-  final jwtModel = JwtModel.fromJson(requestJson as Map<String, dynamic>);
+  final requestJson = await context.request.json() as Map<String, dynamic>;
+  final userId = requestJson['user_id'] as String?;
+
+  final jwtModel = JwtModel.fromJson(requestJson);
 
   final jwt = JWT({
     'user_id': jwtModel.userId,
   });
 
-  const defaultSecretKey = '123';
-
   if (jwtModel.secretKey == null) {
-    final token = jwt.sign(SecretKey(defaultSecretKey));
-
     return Response.json(
+      statusCode: HttpStatus.badRequest,
       body: {
-        'status': HttpStatus.ok,
-        'message': 'Success',
-        'data': {
-          'user_id': jwtModel.userId,
-          'user_token': token,
-        },
-        'count': '$count',
+        'status': HttpStatus.badRequest,
+        'message': 'Missing fields',
+      },
+    );
+  } else if (userId == null) {
+    return Response.json(
+      statusCode: HttpStatus.badRequest,
+      body: {
+        'status': HttpStatus.badRequest,
+        'message': 'Missing fields',
       },
     );
   } else {
@@ -41,7 +48,6 @@ Future<Response> onRequest(RequestContext context) async {
           'user_id': jwtModel.userId,
           'user_token': token,
         },
-        'count': '$count',
       },
     );
   }
